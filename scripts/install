@@ -46,6 +46,11 @@ yunohost service add "$app" --description="Gunicorn running a FastAPI app" --log
 ynh_config_add_logrotate
 chown -R "$app:$app" "/var/log/$app"
 
+# Watch $data_dir/.restart to restart the app after a code deployment
+myynh_config_add_restart_watcher
+myynh_create_restart_trigger
+systemctl enable --now "$app-restart.path" --quiet
+
 #=================================================
 # START SYSTEMD SERVICE
 #=================================================

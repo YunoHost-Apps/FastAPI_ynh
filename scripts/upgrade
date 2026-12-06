@@ -10,6 +10,9 @@ ynh_script_progression "Stopping $app's systemd service..."
 
 ynh_systemctl --service="$app" --action="stop"
 
+# Stop the restart watcher so that it cannot restart the service during the upgrade
+systemctl stop "$app-restart.path" 2>/dev/null || true
+
 #=================================================
 # ENSURE DOWNWARD COMPATIBILITY
 #=================================================
@@ -50,12 +53,19 @@ yunohost service add "$app" --description="Gunicorn running a FastAPI app" --log
 ynh_config_add_logrotate
 chown -R "$app:$app" "/var/log/$app"
 
+# Watch $data_dir/.restart to restart the app after a code deployment
+myynh_config_add_restart_watcher
+myynh_create_restart_trigger
+
 #=================================================
 # START SYSTEMD SERVICE
 #=================================================
 ynh_script_progression "Starting $app's systemd service..."
 
 ynh_systemctl --service="$app" --action="start"
+
+# Start watching $data_dir/.restart only once the app is running
+systemctl enable --now "$app-restart.path" --quiet
 
 #=================================================
 # END OF SCRIPT

@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch __DATA_DIR__/.restart to restart __APP__
+
+[Path]
+PathModified=__DATA_DIR__/.restart
+Unit=__APP__-restart.service
+
+[Install]
+WantedBy=multi-user.target

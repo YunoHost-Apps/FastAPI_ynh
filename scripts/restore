@@ -37,7 +37,17 @@ ynh_script_progression "Restoring system configurations related to $app..."
 ynh_restore "/etc/nginx/conf.d/$domain.d/$app.conf"
 
 ynh_restore "/etc/systemd/system/$app.service"
+ynh_restore "/etc/systemd/system/$app-restart.path"
+ynh_restore "/etc/systemd/system/$app-restart.service"
 systemctl enable "$app.service" --quiet
+systemctl daemon-reload
+
+# Make sure the .restart trigger file belongs to the app user
+if [ ! -e "$data_dir/.restart" ]; then
+    touch "$data_dir/.restart"
+fi
+chown "$app:$app" "$data_dir/.restart"
+systemctl enable --now "$app-restart.path" --quiet
 
 yunohost service add "$app" --description="Gunicorn running a FastAPI app" --log="/var/log/$app/$app.log"
 
