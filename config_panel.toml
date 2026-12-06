@@ -6,10 +6,12 @@ name.fr = "Information à propos de votre propre code"
 
     [main.custom_code]
         [main.custom_code.requirements_path]
-        ask = "path to your requirements.txt file"
-        type = "path"
+        ask.en = "Path to your own requirements.txt file"
+        ask.fr = "Chemin vers votre propre fichier requirements.txt"
+        type = "string"
         optional = true
-        help = "Relative path to your requirement file, including it's name. Base path is: /home/yunohost.app/fastapi/"
+        help.en = "Relative path (from /home/yunohost.app/fastapi/) of an additional requirements file for your own Python dependencies. Leave empty if you don't need any."
+        help.fr = "Chemin relatif (depuis /home/yunohost.app/fastapi/) d'un fichier de dépendances supplémentaire pour vos propres dépendances Python. Laissez vide si vous n'en avez pas besoin."
 
     [main.user]
     name.en = "User account"
