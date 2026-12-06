@@ -1,0 +1,6 @@
+[Unit]
+Description=Restart __APP__ after a change to __DATA_DIR__/.restart
+
+[Service]
+Type=oneshot
+ExecStart=/bin/systemctl --no-block restart __APP__.service

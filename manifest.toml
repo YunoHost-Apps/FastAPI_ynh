@@ -7,7 +7,7 @@ name = "FastAPI"
 description.en = "Custom Web app to run a FastAPI program written in Python"
 description.fr = "Une application web personnalisée pour faire tourner une application FastAPI écrite en Python"
 
-version = "1.0~ynh4"
+version = "1.0~ynh5"
 
 maintainers = ["leonarf"]
 
@@ -16,7 +16,7 @@ license = "GPL-3.0-or-later"
 code = "https://github.com/leonarf/FastAPI_ynh"
 
 [integration]
-yunohost = ">= 11.2.18"
+yunohost = ">= 12.1.38"
 helpers_version = "2.1"
 architectures = "all"
 multi_instance = true
