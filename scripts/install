@@ -1,86 +1,60 @@
 #!/bin/bash
 
-#=================================================
-# GENERIC START
-#=================================================
-# IMPORT GENERIC HELPERS
-#=================================================
-
 source _common.sh
 source /usr/share/yunohost/helpers
 
 #=================================================
-# SETTINGS
+# INITIALIZE AND STORE SETTINGS
 #=================================================
-ynh_script_progression --message="Storing installation settings..."
 
-# Logging:
-log_file="/var/log/$app/$app.log"
-ynh_app_setting_set --app=$app --key=log_file --value="$log_file"
-
-#=================================================
-# SETUP LOG FILE
-#=================================================
-ynh_script_progression --message="Setup logging..."
-
-myynh_setup_log_file
-
-# Use logrotate to manage application logfile(s)
-ynh_use_logrotate --logfile="$log_file" --specific_user=$app
+# Keys of the config panel
+requirements_path="requirements.txt"
+ynh_app_setting_set --key="requirements_path" --value="$requirements_path"
 
 #=================================================
 # PYTHON VIRTUALENV
 #=================================================
-ynh_script_progression --message="Create and setup Python virtualenv..." --weight=45
+ynh_script_progression "Installing FastAPI via Python virtualenv..."
 
-ynh_add_config --template="requirements.txt" --destination="$install_dir/requirements.txt"
+ynh_config_add --template="requirements.txt" --destination="$install_dir/requirements.txt"
 
 myynh_setup_python_venv
 
 #=================================================
-# copy config files
+# APP INITIAL CONFIGURATION
 # ================================================
-ynh_script_progression --message="Create $app configuration files..."
+ynh_script_progression "Adding $app configuration files..."
 
-ynh_add_config --template="gunicorn.conf.py" --destination="$install_dir/gunicorn.conf.py"
+ynh_config_add --template="gunicorn.conf.py" --destination="$install_dir/gunicorn.conf.py"
+ynh_config_add --template="__init__.py" --destination="$data_dir/FastAPIAppFolder/__init__.py"
 
-mkdir -p "$data_dir/FastAPIAppFolder"
-ynh_add_config --template="__init__.py" --destination="$data_dir/FastAPIAppFolder/__init__.py"
-ynh_app_setting_set --app=$app --key=main_folder --value="FastAPIAppFolder"
-ynh_app_setting_set --app=$app --key=requirements_path --value=""
+chown -R "$app:" "$data_dir"
 
 # Add the password to this user
 chpasswd <<< "${app}:${password}"
 
 #=================================================
-# GENERIC FINALIZATION
+# SYSTEM CONFIGURATION
 #=================================================
-# SECURE FILES AND DIRECTORIES
-#=================================================
-ynh_script_progression --message="Set file permissions..."
+ynh_script_progression "Adding system configurations related to $app..."
 
-myynh_fix_file_permissions
+ynh_config_add_nginx
 
-#=================================================
-# NGINX CONFIGURATION
-#=================================================
-ynh_script_progression --message="Configuring NGINX web server..."
+ynh_config_add_systemd
+yunohost service add "$app" --description="Gunicorn running a FastAPI app" --log="/var/log/$app/$app.log"
 
-ynh_add_nginx_config
-
-ynh_add_systemd_config
-
-yunohost service add $app --description="Gunicorn running a FastAPI app" --log="/var/log/$app/$app.log"
+ynh_config_add_logrotate
+chown -R "$app:$app" "/var/log/$app"
 
 #=================================================
-# Start the app server via systemd
+# START SYSTEMD SERVICE
 #=================================================
-ynh_script_progression --message="Starting systemd service '$app'..." --weight=5
+ynh_script_progression "Starting $app's systemd service..."
 
-ynh_systemd_action --service_name=$app --action="start" --log_path="$log_file"
+ynh_systemctl --service="$app" --action="start" --log_path="/var/log/$app/$app.log"
 
 #=================================================
 # END OF SCRIPT
 #=================================================
 
-ynh_script_progression --message="Installation of $app completed" --last
+ynh_script_progression "Installation of $app completed"

@@ -5,14 +5,8 @@ name.en = "Information about your app's code"
 name.fr = "Information à propos de votre propre code"
 
     [main.custom_code]
-        [main.custom_code.main_folder]
-        ask = "Name of your app's main folder"
-        type = "path"
-        default = "FastAPIAppFolder"
-        help = "It's the folder containing the object 'app' in __init__.py"
-
         [main.custom_code.requirements_path]
         ask = "path to your requirements.txt file"
         type = "path"
         optional = true
-        help = "Relative path to your requirement file, including it's name"
+        help = "Relative path to your requirement file, including it's name. Base path is: /home/yunohost.app/fastapi/"
