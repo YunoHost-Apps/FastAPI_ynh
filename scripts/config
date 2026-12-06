@@ -10,21 +10,44 @@ install_dir=$(ynh_app_setting_get --key=install_dir)
 data_dir=$(ynh_app_setting_get --key=data_dir)
 
 #=================================================
+# SPECIFIC GETTERS FOR TOML SHORT KEYS
+#=================================================
+
+get__password() {
+    # Never expose the current password: it is not stored anywhere and
+    # always shows up as an empty value in the config panel.
+    echo ""
+}
+
+#=================================================
 # SPECIFIC SETTERS FOR TOML SHORT KEYS
+#=================================================
+
+set__password() {
+    # The password is never stored as a setting, it is only applied to the system user
+    if [[ -n "$password" ]]; then
+        ynh_print_info "Changing password for user $app"
+        chpasswd <<< "${app}:${password}"
+    fi
+}
+
+#=================================================
+# SPECIFIC ACTIONS FOR TOML SHORT KEYS
+#=================================================
+
+run__restart() {
+    ynh_print_info "Restarting $app's systemd service..."
+    ynh_systemctl --service="$app" --action="restart"
+}
+
+#=================================================
+# GENERIC FINALIZATION
 #=================================================
 
 ynh_app_config_apply() {
     _ynh_app_config_apply
 
-    #TODO : add password question to configuration panel
-    password=""
-    # Set new password
-    if [[ -n "$password" ]]; then
-        ynh_print_info "Changing password for user $app"
-        chpasswd <<< "${app}:${password}"
-    fi
-
-    if [[ -n "$requirements_path" ]]; then
+    if [[ -n "$requirements_path" && -f "$data_dir/$requirements_path" ]]; then
         ynh_print_info "Installing python custom requirements"
         # Install user's custom requirements
         "$install_dir/venv/bin/pip" install -r "$data_dir/$requirements_path"

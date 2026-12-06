@@ -10,3 +10,25 @@ name.fr = "Information à propos de votre propre code"
         type = "path"
         optional = true
         help = "Relative path to your requirement file, including it's name. Base path is: /home/yunohost.app/fastapi/"
+
+    [main.user]
+    name.en = "User account"
+    name.fr = "Compte utilisateur"
+
+        [main.user.password]
+        type = "password"
+        optional = true
+        ask.en = "New password for the SFTP user"
+        ask.fr = "Nouveau mot de passe pour l'utilisateur SFTP"
+        help.en = "This password is used to upload your code with SFTP (or SSH) as the application's system user. Leave empty to keep the current password."
+        help.fr = "Ce mot de passe sert à téléverser votre code en SFTP (ou SSH) avec l'utilisateur système de l'application. Laissez vide pour conserver le mot de passe actuel."
+
+    [main.actions]
+    name.en = "Actions"
+    name.fr = "Actions"
+    optional = true
+
+        [main.actions.restart]
+        type = "button"
+        ask.en = "Restart the app"
+        ask.fr = "Redémarrer l'application"
